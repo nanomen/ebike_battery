@@ -194,7 +194,7 @@ export function PackGraphic({
       className="pack-svg"
       viewBox={view}
       role="img"
-      aria-label={`${mode === "3D" ? "Изометрия" : "Вид сверху"} батареи ${s}S${p}P, ${s * p} ячейки`}
+      aria-label={`${mode === "3D" ? "Изометрия" : "Вид сверху"} батареи ${s}S${p}P, ячеек: ${s * p}`}
     >
       <defs>
         {["#f78a4b", "#df7643"].map((color, i) => (

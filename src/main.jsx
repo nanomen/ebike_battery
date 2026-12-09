@@ -243,7 +243,11 @@ function Select({ label, value, onChange, children }) {
     <label className="select-label">
       <span className="field-label">{label}</span>
       <span className="select-wrap">
-        <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <select
+          aria-label={label}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        >
           {children}
         </select>
         <ChevronDown size={15} />
