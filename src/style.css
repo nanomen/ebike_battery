@@ -1698,3 +1698,332 @@ h2 {
     visibility: visible;
   }
 }
+.collection-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 17px;
+}
+.collection-filters button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 8px 13px;
+  font-size: 12px;
+  border-radius: 5px;
+}
+.collection-filters button[aria-pressed="true"] {
+  color: #fffef7;
+  background: #374033;
+  border-color: #374033;
+}
+.collection-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(235px, 0.83fr);
+  gap: 16px;
+  align-items: start;
+}
+.map-panel {
+  scroll-margin-top: 10px;
+}
+.map-count,
+.subtle-label,
+.directory-area {
+  font: 10px/1.5 var(--mono);
+  color: #6c7665;
+}
+.map-back,
+.map-caption a,
+.point-sources a,
+.point-heading,
+.point-address,
+.contact-lines span,
+.contact-lines a,
+.checked-note,
+.manual-actions,
+.directory-search {
+  display: flex;
+  align-items: center;
+}
+.map-back {
+  color: #925126;
+  font-size: 12px;
+  gap: 6px;
+}
+.map-stage {
+  height: clamp(335px, 34vw, 450px);
+  background-color: #eaece1;
+  background-image: radial-gradient(#cdd0c1 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.map-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.map-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-block: 1px solid var(--line);
+  padding: 9px 15px;
+  font-size: 10px;
+  color: #626e5c;
+  background: #f7f8f0;
+}
+.map-caption a,
+.point-sources a {
+  gap: 5px;
+  color: #8b4f29;
+}
+.map-explanation,
+.point-detail {
+  padding: 20px;
+}
+.map-explanation p,
+.point-conditions,
+.manual-chapter p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #535e4e;
+  margin: 8px 0;
+}
+.directory-search {
+  gap: 8px;
+  margin: 13px;
+  border: 1px solid var(--line);
+  padding: 0 9px;
+  border-radius: 5px;
+  color: #6e7965;
+}
+.directory-search input {
+  border: 0;
+  background: none;
+  width: 100%;
+  height: 34px;
+  font-size: 12px;
+  outline: 0;
+}
+.directory-search:focus-within {
+  border-color: #aa673e;
+}
+.directory-list {
+  overflow-y: auto;
+  max-height: 540px;
+  scrollbar-width: thin;
+  scrollbar-color: #c8cebf transparent;
+}
+.directory-list button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 12px 15px;
+  gap: 7px;
+}
+.directory-list button:hover {
+  background: #f4f6ec;
+}
+.directory-list button[aria-pressed="true"] {
+  background: #fcf0df;
+  box-shadow: inset 3px 0 #d8874b;
+}
+.directory-list button > div {
+  display: grid;
+  gap: 3px;
+}
+.directory-list strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.directory-list span:not(.directory-area) {
+  font-size: 12px;
+  color: #545e50;
+}
+.directory-list small {
+  font-size: 10px;
+  color: #86623f;
+}
+.directory-list svg {
+  color: #8a9580;
+}
+.point-heading {
+  justify-content: space-between;
+  gap: 8px;
+}
+.point-heading h2 {
+  font-size: 21px;
+}
+.point-address {
+  gap: 7px;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.contact-lines,
+.point-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 12px;
+}
+.contact-lines span,
+.contact-lines a {
+  font-size: 12px;
+  gap: 6px;
+}
+.contact-lines svg,
+.point-sources svg {
+  width: 14px;
+  height: 14px;
+}
+.point-sources {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 12px;
+}
+.checked-note {
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  color: #687260;
+  margin-top: 15px;
+  line-height: 1.6;
+}
+.map-empty {
+  min-height: 240px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 15px;
+  font-size: 14px;
+}
+.manual-grid {
+  display: grid;
+  grid-template-columns: minmax(205px, 0.7fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: start;
+}
+.manual-nav > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e4e7da;
+  font-size: 12px;
+  gap: 6px;
+}
+.manual-nav > a:last-child {
+  border: 0;
+}
+.manual-nav a[aria-current="page"] {
+  background: #faf0df;
+  box-shadow: inset 3px 0 #da8950;
+  color: #7d491f;
+}
+.manual-chapter {
+  padding: clamp(18px, 3.1vw, 38px);
+}
+.manual-chapter > h2 {
+  font-size: clamp(23px, 2.2vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+.manual-chapter ol {
+  padding-left: 24px;
+  margin: 27px 0;
+}
+.manual-chapter li::marker {
+  font: 13px var(--mono);
+  color: #8e5b34;
+}
+.manual-chapter li {
+  padding-left: 5px;
+  margin: 20px 0;
+}
+.manual-chapter h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.manual-chapter p {
+  margin: 6px 0;
+}
+.manual-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.manual-actions .primary {
+  width: fit-content;
+}
+.manual-table {
+  overflow-x: auto;
+}
+.manual-table table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 12px;
+}
+.manual-table th,
+.manual-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 4px;
+}
+.manual-table th {
+  color: #626e5c;
+  font-size: 11px;
+}
+.manual-table td {
+  font-family: var(--mono);
+}
+@media (max-width: 760px) {
+  .collection-grid,
+  .manual-grid {
+    grid-template-columns: 1fr;
+  }
+  .directory-list {
+    max-height: 400px;
+  }
+  .map-stage {
+    height: 340px;
+  }
+  .manual-nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 7px;
+    gap: 2px;
+  }
+  .manual-nav .panel-head {
+    width: 100%;
+    padding-left: 7px;
+    min-height: 32px;
+  }
+  .manual-nav > a {
+    border: 0;
+    padding: 7px 9px;
+    min-height: 32px;
+  }
+  .manual-nav > a svg {
+    display: none;
+  }
+  .manual-nav a[aria-current="page"] {
+    box-shadow: none;
+    border-radius: 4px;
+  }
+  .map-explanation,
+  .point-detail {
+    padding: 15px;
+  }
+  .collection-filters button {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  .directory-list {
+    overscroll-behavior-y: contain;
+  }
+}

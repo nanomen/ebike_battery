@@ -1,5 +1,5 @@
 const sheetRoot = "https://www.molicel.com/wp-content/uploads/";
-export const cells = [
+const molicel = [
   {
     id: "M35A",
     format: "18650",
@@ -60,7 +60,35 @@ export const cells = [
     currentNote: "длительный с отсечкой при 80 °C",
     sheet: "INR21700P45B_1.4_Product-Data-Sheet-of-INR-21700-P45B-80109.pdf",
   },
-].map((cell) => ({ ...cell, url: sheetRoot + cell.sheet }));
+].map((cell) => ({
+  ...cell,
+  name: `Molicel ${cell.id}`,
+  maker: "Molicel",
+  nominal: 3.6,
+  maxVoltage: 4.2,
+  url: sheetRoot + cell.sheet,
+}));
+
+const licModels = [
+  { id: "ЛИЦ-1.5", ah: 1.5, nominal: 3.6, amps: 30 },
+  { id: "ЛИЦ-2.2", ah: 2.2, nominal: 3.7, amps: 11 },
+  { id: "ЛИЦ-2.6", ah: 2.6, nominal: 3.6, amps: 7.8 },
+  { id: "ЛИЦ-3.0", ah: 3.0, nominal: 3.7, amps: 6 },
+].map((cell) => ({
+  ...cell,
+  name: cell.id,
+  maker: "АО «Энергия»",
+  format: "18650",
+  maxVoltage: 4.2,
+  diameter: 19,
+  height: 66,
+  sizeEstimate: true,
+  chargeMax: cell.ah,
+  currentNote: "максимальный по таблице обзора",
+  temperature: "0…50",
+  url: "https://18650pro.ru/blog/test/eletskiy-litiy-18650/",
+}));
+export const cells = [...licModels, ...molicel];
 export const seriesByVoltage = {
   24: 7,
   36: 10,
@@ -70,7 +98,7 @@ export const seriesByVoltage = {
   72: 20,
 };
 export const initial = {
-  cellId: "M35A",
+  cellId: "ЛИЦ-3.0",
   voltage: 48,
   target: 12,
   shape: "rectangle",
@@ -114,7 +142,7 @@ export function calculate(config) {
   const cell = cells.find((c) => c.id === config.cellId);
   const s = seriesByVoltage[config.voltage];
   const p = Math.ceil((config.target - 1e-10) / cell.ah);
-  const nominal = s * 3.6,
+  const nominal = s * cell.nominal,
     capacity = p * cell.ah,
     count = s * p;
   return {
@@ -125,8 +153,8 @@ export function calculate(config) {
     nominal,
     capacity,
     energy: nominal * capacity,
-    full: s * 4.2,
-    mass: (count * cell.grams) / 1000,
+    full: s * cell.maxVoltage,
+    mass: cell.grams ? (count * cell.grams) / 1000 : null,
   };
 }
 export function pack(config, cell) {

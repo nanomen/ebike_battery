@@ -23,6 +23,8 @@ import {
   Github,
   Info,
   Layers3,
+  MapPin,
+  NotebookText,
   Menu,
   Minus,
   Network,
@@ -49,6 +51,8 @@ import {
   shapes,
 } from "./model.js";
 import { BatteryView, HeaderDrawing, LayoutGraphic } from "./Drawings.jsx";
+import { Recycling } from "./Recycling.jsx";
+import { Manual } from "./Manual.jsx";
 import { Guide, articles } from "./Guide.jsx";
 import "@fontsource/inter/cyrillic-400.css";
 import "@fontsource/inter/cyrillic-500.css";
@@ -82,6 +86,18 @@ const pages = {
     desc: "Сохранённые варианты батарей и корпусов на этом устройстве.",
     icon: FolderOpen,
   },
+  recycling: {
+    name: "Карта приёма",
+    title: "Куда сдать аккумуляторы",
+    desc: "Московские пункты приёма отработанных ячеек и батарей электровелосипедов.",
+    icon: MapPin,
+  },
+  manual: {
+    name: "Документация",
+    title: "Документация",
+    desc: "Как рассчитать батарею, проверить корпус и сохранить свой вариант.",
+    icon: NotebookText,
+  },
   guide: {
     name: "Справочник",
     title: "Инженерный справочник",
@@ -91,7 +107,7 @@ const pages = {
   library: {
     name: "Библиотека ячеек",
     title: "Библиотека ячеек",
-    desc: "Паспортные параметры цилиндрических Li-ion ячеек для ваших расчётов.",
+    desc: "Цилиндрические Li-ion ячейки АО «Энергия» и Molicel. Характеристики и источники для расчёта.",
     icon: Database,
   },
 };
@@ -302,7 +318,7 @@ function Sidebar({ route, count, opened, onClose }) {
           <div className="nav-label">Мастерская</div>
           {["builder", "layout", "projects"].map(nav)}
           <div className="nav-label second">Материалы</div>
-          {["guide", "library"].map(nav)}
+          {["guide", "library", "recycling", "manual"].map(nav)}
         </nav>
         <div className="sidebar-base">
           <a href={repo} target="_blank" rel="noreferrer">
@@ -386,13 +402,13 @@ function Controls({ config: c, result: r, update }) {
               .filter((x) => x.format === r.cell.format)
               .map((x) => (
                 <option key={x.id} value={x.id}>
-                  Molicel {x.id}
+                  {x.name}
                 </option>
               ))}
           </Select>
           <div className="cell-details">
-            {fmt(r.cell.ah * 1000, 0)} мА·ч <i /> 3,6 В <i /> {fmt(r.cell.amps)}{" "}
-            А
+            {fmt(r.cell.ah * 1000, 0)} мА·ч <i /> {fmt(r.cell.nominal)} В <i />{" "}
+            {fmt(r.cell.amps)} А
           </div>
         </div>
         <div className="form-divider" />
@@ -470,9 +486,19 @@ function Builder({ config, result, update, expand }) {
             </b>
           </div>
           <div>
-            <small>Масса ячеек¹</small>
+            <small>
+              {result.mass === null ? "Ёмкость ячейки" : "Масса ячеек¹"}
+            </small>
             <b>
-              {fmt(result.mass)} <em>кг</em>
+              {result.mass === null ? (
+                <>
+                  {fmt(result.cell.ah)} <em>А·ч</em>
+                </>
+              ) : (
+                <>
+                  {fmt(result.mass)} <em>кг</em>
+                </>
+              )}
             </b>
           </div>
         </div>
@@ -485,30 +511,35 @@ function Builder({ config, result, update, expand }) {
           <div>
             <p>
               Класс {config.voltage} В соответствует {result.s}S. Чтобы получить
-              не менее {fmt(config.target)} А·ч по типичной паспортной ёмкости,
+              не менее {fmt(config.target)} А·ч по ёмкости выбранной модели,
               нужно округлить {fmt(config.target)} / {fmt(result.cell.ah)} вверх
               до {result.p}. Итого {result.s} × {result.p} = {result.count}{" "}
               ячеек.
             </p>
             <p>
               Номинальная энергия равна {fmt(result.nominal)} В ×{" "}
-              {fmt(result.capacity)} А·ч = {fmt(result.energy)} Вт·ч. По
-              минимальной паспортной ёмкости те же группы дают{" "}
-              {fmt(result.cell.min * result.p)} А·ч. Рабочий ток проверяют
-              отдельно по контроллеру, ячейкам, BMS и нагреву соединений.
+              {fmt(result.capacity)} А·ч = {fmt(result.energy)} Вт·ч.{" "}
+              {result.cell.min != null &&
+                `По минимальной паспортной ёмкости те же группы дают ${fmt(result.cell.min * result.p)} А·ч.`}{" "}
+              Рабочий ток проверяют отдельно по контроллеру, ячейкам, BMS и
+              нагреву соединений.
             </p>
-            <p>
-              ¹ Оценка по массе одной ячейки ({result.cell.grams} г,{" "}
-              {result.cell.weightType}). Корпус, проводники и электроника
-              добавят массу.
-            </p>
+            {result.mass !== null && (
+              <p>
+                ¹ Оценка по массе одной ячейки ({result.cell.grams} г,{" "}
+                {result.cell.weightType}). Корпус, проводники и электроника
+                добавят массу.
+              </p>
+            )}
             <a
               className="text-link"
               href={result.cell.url}
               target="_blank"
               rel="noreferrer"
             >
-              Паспорт Molicel {result.cell.id}
+              {result.cell.sheet
+                ? `Паспорт ${result.cell.name}`
+                : `Характеристики ${result.cell.name} в обзоре 18650pro`}
               <ArrowUpRight size={14} />
             </a>
           </div>
@@ -554,7 +585,7 @@ function Layout({ config: c, result: r, update }) {
           {r.s}S{r.p}P
         </span>
         <span>
-          Molicel {r.cell.id} · {r.count} яч.
+          {r.cell.name} · {r.count} яч.
         </span>
         <a href="#builder">
           Изменить сборку <ArrowRight size={14} />
@@ -660,6 +691,13 @@ function Layout({ config: c, result: r, update }) {
       </div>
       <section className="layout-notes panel">
         <h2>Как читать чертёж</h2>
+        {r.cell.sizeEstimate && (
+          <p>
+            <strong>Габарит для ЛИЦ — Ø 19 × 66 мм.</strong> Для предварительной
+            раскладки принят габарит по обозначению 19/66. Перед подбором
+            готового корпуса измерьте ячейку в оболочке и держатель.
+          </p>
+        )}
         <p>
           Расчёт для одного слоя. Все размеры внутренние. Задайте свободный
           отсек после вычета места под BMS, кабели и крепления. Отступ
@@ -682,7 +720,7 @@ function Library({ select }) {
   return (
     <>
       <div className="filter-tabs">
-        {["Все", "18650", "21700"].map((f) => (
+        {["Все", "ЛИЦ", "18650", "21700"].map((f) => (
           <button
             key={f}
             aria-pressed={f === filter}
@@ -694,7 +732,12 @@ function Library({ select }) {
       </div>
       <div className="library-grid">
         {cells
-          .filter((c) => filter === "Все" || filter === c.format)
+          .filter(
+            (c) =>
+              filter === "Все" ||
+              filter === c.format ||
+              (filter === "ЛИЦ" && c.sizeEstimate),
+          )
           .map((c) => (
             <section key={c.id} className="panel library-card">
               <div className="library-top">
@@ -703,22 +746,37 @@ function Library({ select }) {
                   <i />
                 </span>
                 <div>
-                  <small className="article-type">Li-ion · {c.format}</small>
-                  <h2>Molicel {c.id}</h2>
+                  <small className="article-type">
+                    {c.maker} · {c.format}
+                  </small>
+                  <h2>{c.name}</h2>
                 </div>
               </div>
               <dl>
                 {[
-                  ["Ёмкость, тип. / мин.", `${fmt(c.ah)} / ${fmt(c.min)} А·ч`],
-                  ["Номинал / полный заряд", "3,6 / 4,2 В"],
+                  c.min != null
+                    ? [
+                        "Ёмкость, тип. / мин.",
+                        `${fmt(c.ah)} / ${fmt(c.min)} А·ч`,
+                      ]
+                    : ["Номинальная ёмкость", `${fmt(c.ah * 1000)} мА·ч`],
+                  [
+                    "Номинал / полный заряд",
+                    `${fmt(c.nominal)} / ${fmt(c.maxVoltage)} В`,
+                  ],
                   ["Ток разряда", `${c.amps} А`],
-                  ["Стандартный ток заряда", `${fmt(c.charge)} А`],
+                  c.chargeMax != null
+                    ? ["Макс. ток заряда", `${fmt(c.chargeMax)} А`]
+                    : ["Стандартный ток заряда", `${fmt(c.charge)} А`],
                   ["Температура заряда", `${c.temperature} °C`],
                   [
-                    "Размер, макс.",
+                    c.sizeEstimate ? "Габарит для раскладки" : "Размер, макс.",
                     `Ø ${fmt(c.diameter)} × ${fmt(c.height)} мм`,
                   ],
-                  ["Масса", `${c.grams} г (${c.weightType})`],
+                  [
+                    "Масса",
+                    c.grams ? `${c.grams} г (${c.weightType})` : "Нет данных",
+                  ],
                 ].map(([k, v]) => (
                   <div key={k}>
                     <dt>{k}</dt>
@@ -727,8 +785,10 @@ function Library({ select }) {
                 ))}
               </dl>
               <p className="lib-note">
-                Ток разряда — {c.currentNote}. Условия испытаний указаны в
-                паспорте.
+                Ток разряда — {c.currentNote}.{" "}
+                {c.sizeEstimate
+                  ? "Параметры относятся к версии из обзора 18650pro. Для раскладки принят габарит по обозначению 19/66. Сверьте маркировку своей партии."
+                  : "Условия испытаний указаны в паспорте."}
               </p>
               <div className="library-actions">
                 <a
@@ -737,7 +797,8 @@ function Library({ select }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Паспорт PDF <ArrowUpRight size={14} />
+                  {c.sheet ? "Паспорт PDF" : "Обзор 18650pro"}{" "}
+                  <ArrowUpRight size={14} />
                 </a>
                 <button className="secondary" onClick={() => select(c.id)}>
                   В расчёт <ArrowRight size={14} />
@@ -892,7 +953,7 @@ function App() {
               <h1>{meta.title}</h1>
               <p>{meta.desc}</p>
             </div>
-            {route.page === "builder" && <HeaderDrawing />}
+            {route.page === "builder" && <HeaderDrawing cell={result.cell} />}
           </div>
           {route.page === "builder" && (
             <Builder
@@ -903,6 +964,8 @@ function App() {
           {route.page === "layout" && (
             <Layout {...{ config, result, update }} />
           )}
+          {route.page === "recycling" && <Recycling />}
+          {route.page === "manual" && <Manual chapterId={route.article} />}
           {route.page === "guide" && <Guide articleId={route.article} />}
           {route.page === "library" && (
             <Library
@@ -925,8 +988,7 @@ function App() {
                       <div>
                         <h2>{p.name}</h2>
                         <p>
-                          {r.s}S{r.p}P · Molicel {r.cell.id} · {fmt(r.capacity)}{" "}
-                          А·ч
+                          {r.s}S{r.p}P · {r.cell.name} · {fmt(r.capacity)} А·ч
                         </p>
                         <small>
                           {new Date(p.date).toLocaleDateString("ru-RU")}

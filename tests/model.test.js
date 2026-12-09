@@ -10,7 +10,7 @@ import {
 } from "../src/model.js";
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} ≈ ${b}`);
 test("48 V class, 12 Ah target and M35A", () => {
-  const r = calculate(initial);
+  const r = calculate({ ...initial, cellId: "M35A" });
   assert.equal(r.s, 13);
   assert.equal(r.p, 4);
   assert.equal(r.count, 52);
@@ -34,7 +34,7 @@ test("exact capacity boundaries and changing cells", () => {
     }
 });
 test("known rectangular fit and axial clearance", () => {
-  const r = calculate(initial),
+  const r = calculate({ ...initial, cellId: "M35A" }),
     c = {
       ...initial,
       width: 2 * 18.6 + 1 + 6,
@@ -95,4 +95,26 @@ test("invalid old drafts fall back to supported inputs", () => {
     initial,
   );
   assert.equal(sanitize({ width: -5 }).width, 10);
+});
+test("ЛИЦ models use their own nominal voltage and capacity, including saved projects", () => {
+  const cases = [
+    ["ЛИЦ-1.5", 104, 46.8, 12],
+    ["ЛИЦ-2.2", 78, 48.1, 13.2],
+    ["ЛИЦ-2.6", 65, 46.8, 13],
+    ["ЛИЦ-3.0", 52, 48.1, 12],
+  ];
+  for (const [cellId, count, volts, capacity] of cases) {
+    const r = calculate(sanitize({ ...initial, cellId }));
+    assert.equal(r.cell.id, cellId);
+    assert.equal(r.count, count);
+    near(r.nominal, volts);
+    near(r.capacity, capacity);
+    near(r.energy, volts * capacity);
+    near(r.full, 54.6);
+    assert.equal(r.mass, null);
+  }
+  assert.equal(
+    calculate(sanitize({ ...initial, cellId: "M35A" })).cell.name,
+    "Molicel M35A",
+  );
 });

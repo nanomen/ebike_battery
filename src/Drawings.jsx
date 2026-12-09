@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { fmt } from "./model.js";
 
-export function HeaderDrawing() {
+export function HeaderDrawing({ cell }) {
   // End view of each can is projected as an ellipse along the long axis.
   const can = (x, y, angle, key) => (
     <g
@@ -60,10 +60,10 @@ export function HeaderDrawing() {
       {can(123, 15, 19, 4)}
       <g fontFamily="'IBM Plex Mono',monospace" fontSize="7" fill="#797d71">
         <text x="77" y="100" transform="rotate(18 77 100)">
-          65,2 мм
+          {fmt(cell.height)} мм
         </text>
         <text x="232" y="18">
-          Ø 18,6
+          Ø {fmt(cell.diameter)}
         </text>
       </g>
       <path
@@ -80,7 +80,7 @@ export function HeaderDrawing() {
         fontFamily="'IBM Plex Mono',monospace"
         fontSize="8.5"
       >
-        18650
+        {cell.format}
       </text>
     </svg>
   );
